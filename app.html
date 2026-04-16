@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pradajay Beat Drop</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #111827, #1f2937);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 10px;
+            color: #93c5fd;
+        }
+
+        p {
+            color: #d1d5db;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 420px;
+            height: 520px;
+            margin: 20px auto;
+            background: #0f172a;
+            border: 4px solid #93c5fd;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .lane {
+            position: absolute;
+            top: 0;
+            width: 25%;
+            height: 100%;
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+            box-sizing: border-box;
+            transition: background-color 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .lane:nth-child(1) {
+            left: 0;
+        }
+
+        .lane:nth-child(2) {
+            left: 25%;
+        }
+
+        .lane:nth-child(3) {
+            left: 50%;
+        }
+
+        .lane:nth-child(4) {
+            left: 75%;
+        }
+
+        .lane.active {
+            background-color: rgba(147, 197, 253, 0.18);
+            box-shadow: inset 0 0 20px rgba(147, 197, 253, 0.65);
+        }
+
+        .target-line {
+            position: absolute;
+            bottom: 70px;
+            width: 100%;
+            height: 8px;
+            background: #fbbf24;
+            box-shadow: 0 0 16px #fbbf24;
+        }
+
+        .key-labels {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+        }
+
+        .key-label {
+            width: 25%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #93c5fd;
+        }
+
+        .note {
+            position: absolute;
+            width: 22%;
+            height: 24px;
+            background: linear-gradient(to right, #f472b6, #fb7185);
+            border-radius: 8px;
+            left: 0;
+            box-shadow: 0 0 12px rgba(244, 114, 182, 0.55);
+        }
+
+        #hud {
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+
+        button {
+            background: #93c5fd;
+            color: #111827;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #bfdbfe;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: #dbeafe;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            min-height: 16px;
+            margin-top: 10px;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .bottom-nav {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .bottom-nav a {
+            background: #93c5fd;
+            color: #111827;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .bottom-nav a:hover {
+            background: #bfdbfe;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Pradajay Beat Drop</h1>
+    <p>Press A, S, D, and F to hit the falling notes on the beat.</p>
+
+    <div>
+        <button onclick="startGame()">Start Game</button>
+        <button onclick="resetGame()">Reset</button>
+    </div>
+
+    <div id="hud">
+        Score: <span id="score">0</span>
+    </div>
+
+    <div id="message"></div>
+
+    <div id="gameContainer">
+        <div class="lane"></div>
+        <div class="lane"></div>
+        <div class="lane"></div>
+        <div class="lane"></div>
+
+        <div class="target-line"></div>
+
+        <div class="key-labels">
+            <div class="key-label">A</div>
+            <div class="key-label">S</div>
+            <div class="key-label">D</div>
+            <div class="key-label">F</div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" src="audio/Fly re;lease but fixed.mp3"></audio>
+
+    <div class="bottom-nav">
+        <a href="scratch.html">Back to Music Page</a>
+        <a href="index.html">Back to Home</a>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById("gameContainer");
+        const scoreDisplay = document.getElementById("score");
+        const messageDisplay = document.getElementById("message");
+        const bgMusic = document.getElementById("bgMusic");
+        const lanes = document.querySelectorAll(".lane");
+
+        let score = 0;
+        let combo = 0;
+        let gameRunning = false;
+        let noteInterval;
+        let animationFrame;
+        let notes = [];
+
+        const lanePositions = [1.5, 26.5, 51.5, 76.5];
+        const keyMap = {
+            "a": 0,
+            "s": 1,
+            "d": 2,
+            "f": 3
+        };
+
+        const targetY = 400;     // where notes should be hit
+        const noteSpeed = 320;   // pixels per second
+        const spawnRate = 666;   // lower = more notes
+        const hitWindow = 90;    // bigger window makes it easier
+
+        function createNote() {
+            if (!gameRunning) return;
+
+            const lane = Math.floor(Math.random() * 4);
+            const note = document.createElement("div");
+            note.classList.add("note");
+            note.style.left = lanePositions[lane] + "%";
+            note.style.top = "-30px";
+            note.dataset.lane = lane;
+            note.dataset.y = -30;
+
+            gameContainer.appendChild(note);
+            notes.push(note);
+        }
+
+        let lastTime = null;
+
+        function animateNotes(timestamp) {
+            if (!gameRunning) return;
+
+            if (!lastTime) lastTime = timestamp;
+            const delta = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            for (let i = notes.length - 1; i >= 0; i--) {
+                const note = notes[i];
+                let y = parseFloat(note.dataset.y);
+                y += noteSpeed * delta;
+                note.dataset.y = y;
+                note.style.top = y + "px";
+
+                if (y > 520) {
+                    if (note.parentNode) {
+                        note.parentNode.removeChild(note);
+                    }
+                    notes.splice(i, 1);
+                    combo = 0;
+                }
+            }
+
+            animationFrame = requestAnimationFrame(animateNotes);
+        }
+
+        function showMessage(text) {
+            messageDisplay.textContent = text;
+        }
+
+        function activateLane(laneIndex) {
+            lanes[laneIndex].classList.add("active");
+            setTimeout(() => {
+                lanes[laneIndex].classList.remove("active");
+            }, 120);
+        }
+
+        function hitNote(lane) {
+            let bestIndex = -1;
+            let bestDistance = Infinity;
+
+            for (let i = 0; i < notes.length; i++) {
+                const note = notes[i];
+                const noteLane = parseInt(note.dataset.lane);
+                const noteY = parseFloat(note.dataset.y);
+                const distance = Math.abs(noteY - targetY);
+
+                if (noteLane === lane && distance < bestDistance) {
+                    bestDistance = distance;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex !== -1 && bestDistance <= hitWindow) {
+                const note = notes[bestIndex];
+
+                if (bestDistance <= 30) {
+                    score += 20;
+                    combo++;
+                    showMessage("Perfect! Combo: " + combo);
+                } else if (bestDistance <= 60) {
+                    score += 15;
+                    combo++;
+                    showMessage("Great! Combo: " + combo);
+                } else {
+                    score += 10;
+                    combo++;
+                    showMessage("Good! Combo: " + combo);
+                }
+
+                scoreDisplay.textContent = score;
+
+                if (note.parentNode) {
+                    note.parentNode.removeChild(note);
+                }
+                notes.splice(bestIndex, 1);
+            } else {
+                combo = 0;
+                showMessage("Miss!");
+            }
+        }
+
+        document.addEventListener("keydown", function (event) {
+            const key = event.key.toLowerCase();
+            if (keyMap.hasOwnProperty(key) && gameRunning) {
+                const lane = keyMap[key];
+                activateLane(lane);
+                hitNote(lane);
+            }
+        });
+
+        function startGame() {
+            resetGame();
+
+            gameRunning = true;
+            score = 0;
+            combo = 0;
+            scoreDisplay.textContent = score;
+            showMessage("Game started!");
+
+            bgMusic.currentTime = 0;
+            bgMusic.play();
+
+            noteInterval = setInterval(createNote, spawnRate);
+            lastTime = null;
+            animationFrame = requestAnimationFrame(animateNotes);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(noteInterval);
+            cancelAnimationFrame(animationFrame);
+            bgMusic.pause();
+            showMessage("Game over! Final score: " + score);
+        }
+
+        function resetGame() {
+            gameRunning = false;
+            clearInterval(noteInterval);
+            cancelAnimationFrame(animationFrame);
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            showMessage("");
+
+            notes.forEach(note => {
+                if (note.parentNode) {
+                    note.parentNode.removeChild(note);
+                }
+            });
+
+            notes = [];
+            score = 0;
+            combo = 0;
+            scoreDisplay.textContent = score;
+            lastTime = null;
+        }
+
+        bgMusic.addEventListener("ended", function () {
+            endGame();
+        });
+    </script>
+
+</body>
+
+</html>

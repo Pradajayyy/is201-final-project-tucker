@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pradajay! - My Musical Side</title>
+    <link rel="stylesheet" href="css/scratch-styles.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <h1 id="top">Music Page</h1>
+        <p>This page is about Pradajay!, the artist name I performed under in high school.</p>
+    </div>
+
+    <div class="nav-box">
+        <a href="index.html">Back to About Me</a> |
+        <a href="app.html">Go to My Web App</a> |
+        <a href="#video-section">Jump to Video</a>
+    </div>
+
+    <div class="flex-container">
+        <div class="text-side">
+            <h3>Some Fun Facts</h3>
+            <ol>
+                <li>So far, I have released:
+                    <ul>
+                        <li>2 self-made albums</li>
+                        <li>38 songs in total</li>
+                    </ul>
+                </li>
+                <li>My highest performing song is "LaLaLa," with over 2,000 streams on Spotify.</li>
+                <li>I started Pradajay! as a creative outlet, but it has become something much more.</li>
+            </ol>
+        </div>
+        <div class="image-side">
+            <img src="images/IMG_3932.jpg" width="200" alt="Pradajay on Spotify">
+        </div>
+    </div>
+
+    <div class="video-box" id="video-section">
+        <h2>My Music on YouTube Video</h2>
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/rM5n-mcUpoo?si=qOAuLGiJzQ0GSmc0"
+            title="YouTube video player" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <div class="tableau-box">
+        <h2>Top Spotify Genres</h2>
+        <p>This chart shows genre popularity on Spotify.</p>
+
+        <div class='tableauPlaceholder' id='genreViz' style='position: relative'>
+            <noscript>
+                <a href='#'>
+                    <img alt='Top Spotify Genres'
+                        src='https://public.tableau.com/static/images/Sp/Spotifytest_17488673720640/Sheet1/1_rss.png'
+                        style='border: none' />
+                </a>
+            </noscript>
+            <object class='tableauViz' style='display:none;'>
+                <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+                <param name='embed_code_version' value='3' />
+                <param name='site_root' value='' />
+                <param name='name' value='Spotifytest_17488673720640/Sheet1' />
+                <param name='tabs' value='no' />
+                <param name='toolbar' value='no' />
+                <param name='showVizHome' value='n' />
+            </object>
+        </div>
+
+        <script type='text/javascript'>
+            var divElement = document.getElementById('genreViz');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            vizElement.style.width = '100%';
+            vizElement.style.height = '650px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+        </script>
+    </div>
+
+    <div class="footer">
+        <a href="#top">Back to Top</a>
+    </div>
+
+</body>
+
+</html>

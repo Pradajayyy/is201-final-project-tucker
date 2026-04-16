@@ -1,0 +1,82 @@
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #eef3f8, #dfe7f1);
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2 {
+    color: #1f3c88;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+footer {
+    border-top: 1px solid #ddd;
+}
+
+/* Resume page styling */
+.resume-container {
+    max-width: 900px;
+    background-color: white;
+    margin: 50px auto;
+    padding: 45px;
+    border-radius: 16px;
+    border: 1px solid #d6deea;
+    box-shadow: 0 10px 30px rgba(31, 60, 136, 0.15);
+}
+
+.resume-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.resume-header h1 {
+    font-size: 2.7rem;
+    margin-bottom: 8px;
+}
+
+.resume-header p {
+    font-size: 1.1rem;
+    color: #555;
+    margin: 0;
+}
+
+.resume-section {
+    margin-bottom: 32px;
+}
+
+.resume-section h2 {
+    border-bottom: 3px solid #1f3c88;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+.resume-section ul {
+    padding-left: 22px;
+}
+
+.resume-section li {
+    margin-bottom: 10px;
+    color: #333;
+    line-height: 1.6;
+}
+
+.resume-section a {
+    color: #1f3c88;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.resume-section a:hover {
+    text-decoration: underline;
+}
+
+.resume-button {
+    display: inline-block;
+    margin-top: 20px;
+}
